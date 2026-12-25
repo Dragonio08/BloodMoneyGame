@@ -1,4 +1,6 @@
 let last=performance.now();
+const preview = makeAvatar('preview'); // your character, shown on the main menu
+preview.rotation.y = Math.PI-.4;
 let moving=false, zoneTimer=0;
 function updateZones(dt){
   const zone = me.hp>0 && zones.find(o=>Math.abs(me.x-o.x)<1.5 && Math.abs(me.z-o.z)<1.5);
@@ -36,9 +38,14 @@ renderer.setAnimationLoop(now=>{
     if($('mags').childElementCount!==me.spares.length) $('mags').innerHTML='<i></i>'.repeat(me.spares.length);
   }
   eye += ((me.hp<=0?.4:me.cr?1.05:1.55)-eye)*Math.min(1,dt*10);
-  const head = moving&&ground ? Math.sin(bob)*(sprinting?.055:.025)*(1-ads*.8) : 0;
+  const head = moving&&ground ? Math.sin(bob)*(sprinting?.08:.042)*(1-ads*.65)*(1-calm*.85) : 0;
   camera.position.set(me.x+Math.cos(me.ry)*lean*.45, me.y+eye+head-land, me.z-Math.sin(me.ry)*lean*.45);
   camera.rotation.z=-lean*.12;
   camera.rotation.y=me.ry;
+  preview.visible = !playing; pivot.visible = playing;
+  if(!playing){
+    camera.position.set(0,1.25,18); camera.rotation.set(0,0,0);
+    preview.position.set(-Math.tan(camera.fov*Math.PI/360)*2.8*camera.aspect*.42, 0, 15.2);
+  }
   renderer.render(scene,camera);
 });
