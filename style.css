@@ -14,3 +14,4 @@ button{background:#c1121f;border-color:#c1121f;color:#fff;font-weight:700;cursor
 #note{position:absolute;width:100%;top:60%;text-align:center;font-size:30px}
 #hurt{position:absolute;inset:0;box-shadow:inset 0 0 120px #d01818;opacity:0}
 #cross.hit{width:14px;height:14px;margin:-7px;opacity:1!important;background:none;box-shadow:none;border:2px solid #ff2a2a;transform:rotate(45deg)}
+#count{position:absolute;left:58%;top:64%;font-size:64px;font-weight:700}
