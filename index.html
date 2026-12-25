@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slow Draw</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;overflow:hidden;background:#27313a;color:#eef1f2;font:500 20px "Barlow Condensed",sans-serif}
+canvas{display:block}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:8vw;background:#27313ae8;overflow:auto}
+h1{font-size:88px;line-height:.9;margin:0;color:#ff7a1a}
+p{margin:0;max-width:30em}
+input,button{font:inherit;padding:10px 14px;width:280px;box-sizing:border-box;border:2px solid #8fa3b0;background:#1c242b;color:inherit}
+button{background:#ff7a1a;border-color:#ff7a1a;color:#1c242b;font-weight:700;cursor:pointer}
+:focus-visible{outline:3px solid #fff}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #000}
+#cross{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff;box-shadow:0 0 2px #000}
+#stats{position:absolute;left:24px;bottom:18px;font-size:36px}
+#board{position:absolute;right:20px;top:14px;text-align:right;white-space:pre}
+#note{position:absolute;width:100%;top:60%;text-align:center;font-size:30px}
+#hurt{position:absolute;inset:0;box-shadow:inset 0 0 120px #d01818;opacity:0}
+</style>
+</head>
+<body>
+<div id="hud" hidden><div id="hurt"></div><div id="cross"></div><div id="stats"></div><div id="board"></div><div id="note"></div></div>
+<div id="menu">
+  <h1>Slow Draw</h1>
+  <p>WASD to move, space to jump, click to fire, R to reload. Esc opens this menu.</p>
+  <input id="name" maxlength="14" placeholder="Your name" aria-label="Your name">
+  <input id="room" maxlength="12" placeholder="Room code" aria-label="Room code">
+  <button id="join">Join room</button>
+  <button id="resume" hidden>Click to play</button>
+  <button id="leave" hidden>Leave room</button>
+  <p id="status"></p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const online = !!(window.FIREBASE_CONFIG && FIREBASE_CONFIG.databaseURL);
+$('status').textContent = online ? '' : 'Firebase is not set up yet, so joining starts solo practice.';
+
+// World
+const renderer = new THREE.WebGLRenderer({antialias:true});
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bb4c4);
+scene.fog = new THREE.Fog(0x9bb4c4, 25, 70);
+const camera = new THREE.PerspectiveCamera(75, 1, .05, 100);
+camera.rotation.order = 'YXZ';
+scene.add(camera, new THREE.HemisphereLight(0xffffff, 0x555048, .9));
+const sun = new THREE.DirectionalLight(0xffffff, .5); sun.position.set(5,10,3); scene.add(sun);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',resize); resize();
+
+function box(w,h,d,color,x=0,y=0,z=0,parent=scene){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshLambertMaterial({color}));
+  m.position.set(x,y,z); parent.add(m); return m;
+}
+box(40,1,40,0x77766f,0,-.5,0);
+const solids = [], walls = [];
+// [x, z, width, depth, height]
+[[0,-20,40,1,4],[0,20,40,1,4],[-20,0,1,40,4],[20,0,1,40,4],
+ [0,0,6,1,2.5],[-9,-7,1,8,2.5],[9,7,1,8,2.5],[8,-9,6,1,2.5],[-8,9,6,1,2.5],
+ [4,5,1.5,1.5,.7],[-4,-5,1.5,1.5,.7],[13,-2,2,2,1.4],[-13,2,2,2,1.4]
+].forEach(([x,z,w,d,h]) => {
+  walls.push(box(w,h,d,h<2?0xb5823f:0xc3c0b6,x,h/2,z));
+  solids.push({x,z,w,d,h});
+});
+
+const gun = new THREE.Group();
+box(.09,.11,.4,0x22272b,0,0,0,gun);
+box(.08,.18,.1,0x3a2f28,0,-.12,.12,gun);
+const flash = box(.08,.08,.08,0xffd060,0,0,-.25,gun); flash.visible = false;
+gun.position.set(.22,-.2,-.45); camera.add(gun);
+
+// Audio
+let audio;
+function bang(vol=.25){
+  if(!audio) return;
+  const b = audio.createBuffer(1, audio.sampleRate*.15, audio.sampleRate), d = b.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/d.length,3);
+  const s = audio.createBufferSource(), g = audio.createGain();
+  s.buffer=b; g.gain.value=vol; s.connect(g).connect(audio.destination); s.start();
+}
+
+// State
+const me = {name:'', x:0, y:0, z:15, ry:0, hp:100, shot:0, ammo:12};
+const others = {}, keys = {};
+let playing=false, vy=0, ground=true, cooldown=0, reloading=0, db, uid, room, lastSent='', sendTimer=0, noteTimer;
+
+function note(t){$('note').textContent=t;clearTimeout(noteTimer);noteTimer=setTimeout(()=>$('note').textContent='',2000)}
+function spawn(){
+  const p = [[0,15],[0,-15],[15,15],[-15,-15],[15,-15],[-15,15]][Math.random()*6|0];
+  Object.assign(me,{x:p[0],z:p[1],y:0,hp:100,ammo:12,ry:Math.atan2(p[0],p[1])});
+  camera.rotation.x=0; vy=0; reloading=0;
+}
+
+// Other players
+function makeAvatar(id){
+  const g = new THREE.Group();
+  const body = box(.7,1.3,.45,0xff7a1a,0,.65,0,g), head = box(.4,.4,.4,0xf0c9a0,0,1.55,0,g);
+  box(.1,.12,.5,0x22272b,.3,1.1,-.35,g);
+  body.userData={id,dmg:25}; head.userData={id,dmg:50};
+  scene.add(g); return g;
+}
+function syncPlayers(all){
+  for(const id in others) if(!all[id]){scene.remove(others[id].mesh);delete others[id]}
+  for(const id in all){
+    const p = all[id];
+    if(id===uid || p.x===undefined) continue;
+    if(!others[id]){others[id]={mesh:makeAvatar(id),shot:p.shot};others[id].mesh.position.set(p.x,p.y,p.z)}
+    const o = others[id];
+    if(p.shot!==o.shot) bang(Math.min(.2, 2/(1+o.mesh.position.distanceTo(camera.position))));
+    o.shot=p.shot; o.data=p; o.mesh.visible=p.hp>0;
+  }
+  $('board').textContent = Object.values(all).filter(p=>p.name)
+    .sort((a,b)=>(b.kills||0)-(a.kills||0)).map(p=>`${p.name}  ${p.kills||0}`).join('\n');
+}
+
+// Networking
+const state = () => ({name:me.name, x:+me.x.toFixed(2), y:+me.y.toFixed(2), z:+me.z.toFixed(2), ry:+me.ry.toFixed(2), hp:me.hp, shot:me.shot});
+function publish(){
+  if(!room) return;
+  const s = state(), j = JSON.stringify(s);
+  if(j!==lastSent){lastSent=j; room.child('players/'+uid).update(s)}
+}
+async function connect(code){
+  if(!firebase.apps.length){firebase.initializeApp(FIREBASE_CONFIG); db=firebase.database()}
+  // No persistence: each tab is its own player, so you can test with two tabs.
+  await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
+  uid = (await firebase.auth().signInAnonymously()).user.uid;
+  const r = db.ref('rooms/'+code), mine = r.child('players/'+uid), hits = r.child('hits/'+uid);
+  await mine.onDisconnect().remove(); await hits.onDisconnect().remove();
+  await hits.remove();
+  await mine.set({...state(), kills:0});
+  room = r;
+  r.child('players').on('value', s=>syncPlayers(s.val()||{}), e=>note(e.message));
+  hits.on('child_added', s=>{const h=s.val(); s.ref.remove(); hurt(h)});
+}
+function hurt(h){
+  if(me.hp<=0) return;
+  me.hp = Math.max(0, me.hp-h.dmg);
+  $('hurt').style.opacity=1; setTimeout(()=>$('hurt').style.opacity=0,150);
+  if(!me.hp){
+    note('You were shot. Respawning…');
+    room.child(`players/${h.from}/kills`).transaction(k=>(k||0)+1);
+    setTimeout(()=>{if(room){spawn();publish()}},3000);
+  }
+  publish();
+}
+
+// Shooting
+function reload(){if(!reloading && me.ammo<12 && me.hp>0) reloading=1.6}
+function shoot(){
+  if(cooldown>0 || reloading || me.hp<=0) return;
+  if(!me.ammo) return reload();
+  me.ammo--; me.shot++; cooldown=.45; bang();
+  flash.visible=true; setTimeout(()=>flash.visible=false,60);
+  gun.rotation.x=.35;
+  scene.updateMatrixWorld();
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera({x:0,y:0}, camera);
+  const targets = Object.values(others).filter(o=>o.mesh.visible).map(o=>o.mesh);
+  const hit = ray.intersectObjects([...walls,...targets], true)[0];
+  if(hit && hit.object.userData.id && room){
+    room.child('hits/'+hit.object.userData.id).push({from:uid, dmg:hit.object.userData.dmg});
+    note('Hit');
+  }
+}
+
+// Input
+const locked = () => document.pointerLockElement===renderer.domElement;
+addEventListener('keydown',e=>{keys[e.code]=true; if(e.code==='KeyR'&&locked()) reload()});
+addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('mousedown',e=>{if(locked()&&e.button===0) shoot()});
+addEventListener('mousemove',e=>{
+  if(!locked()) return;
+  me.ry -= e.movementX*.0022;
+  camera.rotation.x = Math.max(-1.5,Math.min(1.5,camera.rotation.x-e.movementY*.0022));
+});
+document.addEventListener('pointerlockchange',()=>{$('menu').hidden=locked(); for(const k in keys) keys[k]=false});
+$('join').onclick = async () => {
+  audio = audio || new AudioContext();
+  me.name = $('name').value.trim() || 'Player';
+  const code = $('room').value.toLowerCase().replace(/[^a-z0-9-]/g,'') || 'lobby';
+  spawn(); $('join').disabled=true; $('status').textContent='Joining…';
+  try{
+    if(online) await connect(code);
+    playing=true; $('hud').hidden=false;
+    for(const id of ['name','room','join']) $(id).hidden=true;
+    $('resume').hidden=$('leave').hidden=false;
+    $('status').textContent = online ? 'You are in room "'+code+'". Friends join with the same code.' : 'Solo practice.';
+  }catch(e){$('status').textContent='Could not join: '+e.message+' Check config.js and the database rules.'; $('join').disabled=false}
+};
+$('resume').onclick = () => renderer.domElement.requestPointerLock();
+$('leave').onclick = () => location.reload(); // closing the connection removes you
+
+// Movement
+const R=.35;
+const overlaps = (s,x,z) => Math.abs(x-s.x)<s.w/2+R && Math.abs(z-s.z)<s.d/2+R;
+const blocked = (x,z) => solids.some(s=>overlaps(s,x,z) && me.y<s.h-.01);
+function move(dt){
+  const f = (keys.KeyW?1:0)-(keys.KeyS?1:0), r = (keys.KeyD?1:0)-(keys.KeyA?1:0);
+  const k = 3.2*dt/(Math.hypot(f,r)||1), sin=Math.sin(me.ry), cos=Math.cos(me.ry);
+  const nx = me.x+(r*cos-f*sin)*k, nz = me.z+(-r*sin-f*cos)*k;
+  if(!blocked(nx,me.z)) me.x=nx;
+  if(!blocked(me.x,nz)) me.z=nz;
+  if(keys.Space&&ground){vy=5; ground=false}
+  const prev=me.y; vy-=15*dt; me.y+=vy*dt;
+  const floor = Math.max(0,...solids.filter(s=>overlaps(s,me.x,me.z)&&s.h<=prev+.01).map(s=>s.h));
+  ground = me.y<=floor;
+  if(ground){me.y=floor; vy=0}
+}
+
+let last=performance.now();
+renderer.setAnimationLoop(now=>{
+  const dt=Math.min((now-last)/1000,.05); last=now;
+  if(playing){
+    if(me.hp>0) move(dt);
+    cooldown-=dt;
+    if(reloading && (reloading-=dt)<=0){reloading=0; me.ammo=12}
+    gun.rotation.x += ((reloading?-.9:0)-gun.rotation.x)*Math.min(1,dt*9);
+    for(const o of Object.values(others)){
+      const t=o.data, k=Math.min(1,dt*12);
+      o.mesh.position.lerp(new THREE.Vector3(t.x,t.y,t.z),k);
+      o.mesh.rotation.y=t.ry;
+    }
+    if((sendTimer+=dt)>.1){sendTimer=0; publish()}
+    $('stats').textContent = `Health ${me.hp}   Ammo ${reloading?'reloading':me.ammo+' / 12'}`;
+  }
+  camera.position.set(me.x, me.y+(me.hp>0?1.55:.4), me.z);
+  camera.rotation.y=me.ry;
+  renderer.render(scene,camera);
+});
+</script>
+</body>
+</html>
