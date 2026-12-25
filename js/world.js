@@ -29,3 +29,11 @@ const solids = [], walls = [];
   walls.push(box(w,h,d,h<2?0x8c0f18:0x4a4446,x,h/2,z));
   solids.push({x,z,w,d,h});
 });
+
+// Test zones: red hurts, green heals
+const zones = [{x:-8,z:0,color:0xff1020,change:-10},{x:8,z:0,color:0x20e060,change:10}];
+zones.forEach(o=>{
+  box(3,.04,3,o.color,o.x,.02,o.z);
+  const glow=box(3,2,3,o.color,o.x,1,o.z);
+  Object.assign(glow.material,{transparent:true,opacity:.14,depthWrite:false});
+});

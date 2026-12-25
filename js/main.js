@@ -1,5 +1,13 @@
 let last=performance.now();
-let moving=false;
+let moving=false, zoneTimer=0;
+function updateZones(dt){
+  const zone = me.hp>0 && zones.find(o=>Math.abs(me.x-o.x)<1.5 && Math.abs(me.z-o.z)<1.5);
+  if(!zone){zoneTimer=0; return}
+  if((zoneTimer+=dt)<.5) return;
+  zoneTimer=0;
+  if(zone.change<0) hurt({dmg:-zone.change});
+  else {me.hp=Math.min(100,me.hp+zone.change); publish()}
+}
 renderer.setAnimationLoop(now=>{
   const dt=Math.min((now-last)/1000,.05); last=now;
   if(playing){
@@ -20,7 +28,9 @@ renderer.setAnimationLoop(now=>{
       o.mesh.rotation.y=t.ry; o.mesh.rotation.z+=(-(t.ln||0)*.25-o.mesh.rotation.z)*k;
     }
     if((sendTimer+=dt)>.1){sendTimer=0; publish()}
-    $('stats').textContent = `Health ${me.hp}`;
+    updateZones(dt);
+    $('blood').style.opacity = 1-me.hp/100;
+    if($('mags').childElementCount!==me.spares.length) $('mags').innerHTML='<i></i>'.repeat(me.spares.length);
   }
   eye += ((me.hp<=0?.4:me.cr?1.05:1.55)-eye)*Math.min(1,dt*10);
   const head = moving&&ground ? Math.sin(bob)*(sprinting?.055:.025)*(1-ads*.8) : 0;

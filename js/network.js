@@ -23,9 +23,9 @@ function hurt(h){
   me.hp = Math.max(0, me.hp-h.dmg);
   $('hurt').style.opacity=1; setTimeout(()=>$('hurt').style.opacity=0,150);
   if(!me.hp){
-    note('You were shot. Respawning…');
-    room.child(`players/${h.from}/kills`).transaction(k=>(k||0)+1);
-    setTimeout(()=>{if(room){spawn();publish()}},3000);
+    note('You died. Respawning…');
+    if(h.from && room) room.child(`players/${h.from}/kills`).transaction(k=>(k||0)+1);
+    setTimeout(()=>{spawn();publish()},3000); // also works in solo practice
   }
   publish();
 }
