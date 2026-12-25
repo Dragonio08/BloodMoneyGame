@@ -21,7 +21,7 @@
   </nav>
   <section id="equipment" hidden>
     <canvas id="gunshot" width="480" height="280"></canvas>
-    <h2>Desert Eagle</h2><p>Starting pistol</p>
+    <h2>Desert Eagle</h2><p>Starting pistol, .50 AE, 7-round magazine</p>
   </section>
   <figure id="idcard" hidden>
     <canvas id="face" width="360" height="440"></canvas>
@@ -33,7 +33,7 @@
       <div id="options" class="panel" hidden>
         <label>Mouse sensitivity <output id="sensval"></output><input id="sens" type="range" min="0.5" max="3" step="0.1" value="1"></label>
         <dl>
-          <dt>WASD</dt><dd>move</dd><dt>Shift</dt><dd>sprint</dd><dt>C (hold)</dt><dd>crouch</dd>
+          <dt>WASD</dt><dd>move</dd><dt>Shift</dt><dd>sprint</dd><dt>C</dt><dd>crouch / stand</dd>
           <dt>Space</dt><dd>jump</dd><dt>Right mouse</dt><dd>aim</dd><dt>Space while aiming</dt><dd>hold breath</dd>
           <dt>Left click</dt><dd>fire</dd><dt>Wheel down</dt><dd>pull the slide</dd><dt>Tap R</dt><dd>reload</dd>
           <dt>Hold R</dt><dd>check magazine</dd><dt>Q / E</dt><dd>lean</dd><dt>1</dt><dd>holster</dd><dt>Esc</dt><dd>menu</dd>
@@ -77,6 +77,7 @@
 <script src="js/weapon.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/player.js"></script>
+<script src="js/character.js"></script>
 <script src="js/avatars.js"></script>
 <script src="js/network.js"></script>
 <script src="js/account.js"></script>
