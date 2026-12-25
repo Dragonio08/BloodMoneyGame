@@ -1,17 +1,22 @@
 // Other players
 function makeAvatar(id){
-  const g = new THREE.Group();
-  const body = box(.7,1.3,.45,0xc1121f,0,.65,0,g), head = box(.4,.4,.4,0xf0c9a0,0,1.55,0,g);
-  g.userData.gun=box(.1,.12,.4,0x22272b,.08,1.15,-.6,g); g.rotation.order='YXZ';
+  const g = new THREE.Group(), c = character(id);
+  const body = box(.7,1.3,.45,0xc1121f,0,.65,0,g), head = box(.4,.4,.4,c.skin,0,1.55,0,g);
+  g.userData.gun = box(.1,.13,.42,0xb4b6bc,.08,1.15,-.6,g); g.rotation.order='YXZ';
   box(.13,.13,.55,0x161214,.3,1.15,-.25,g).rotation.y=.4; box(.13,.13,.65,0x161214,-.18,1.15,-.3,g).rotation.y=-.55;
-  body.userData={id,dmg:25}; head.userData={id,dmg:50};
   for(const x of [-.085,.085]){
-    box(.06,.035,.01,0x15100e,x,.03,-.205,head); box(.1,.02,.01,0x2a1a12,x,.085,-.205,head);
+    box(.075,.045,.01,0xf2eee8,x,.03,-.204,head); box(.035,.038,.01,c.eyes,x,.03,-.21,head);
+    box(.1,.022,.01,c.hairColor,x,.085,-.205,head);
   }
-  box(.14,.022,.01,0x5a2a22,0,-.09,-.205,head); box(.05,.08,.03,0xd9a982,0,-.025,-.21,head);
-  box(.43,.09,.43,0x1c120e,0,.21,.01,head); // hair
-  head.traverse(part=>part.userData=head.userData);
-  g.children.forEach(part=>{if(!part.userData.id) part.userData={id,dmg:25}});
+  box(.14,.022,.01,0x5a2a22,0,-.09,-.205,head); box(.05,.08,.03,c.skin,0,-.025,-.21,head);
+  const hair = (w,h,d,y,z,x=0)=>box(w,h,d,c.hairColor,x,y,z,head);
+  if(c.hair==='short') hair(.43,.09,.43,.21,.01);
+  if(c.hair==='buzz') hair(.41,.035,.41,.205,0);
+  if(c.hair==='mohawk') hair(.08,.15,.42,.25,0);
+  if(c.hair==='long'){ hair(.44,.09,.44,.21,.01); hair(.44,.42,.08,-.02,.21); for(const x of [-.215,.215]) hair(.04,.36,.3,0,.07,x) }
+  body.userData={id,dmg:50};
+  head.traverse(part=>part.userData={id,dmg:100});
+  g.children.forEach(part=>{if(!part.userData.id) part.userData={id,dmg:35}}); // arms and pistol
   scene.add(g); return g;
 }
 function syncPlayers(all){

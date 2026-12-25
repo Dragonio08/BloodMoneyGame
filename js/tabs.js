@@ -15,16 +15,18 @@ function snapshot(model, canvas, from, at){
 }
 function drawWeapon(){
   const model = new THREE.Group();
-  for(const part of [slide, frame, gripPart, mag]) model.add(part.clone());
+  for(const part of [slide, frame, gripPart, mag, barrel]) model.add(part.clone());
   model.children[0].position.set(0,0,0); model.children[3].position.set(0,-.145,.125);
   snapshot(model, $('gunshot'), [1.1,0,0], [0,-.05,0]);
 }
 function drawMugshot(){
-  const person = makeAvatar('mugshot');
+  const id = myId();
+  if(!id){ $('face').getContext('2d').clearRect(0,0,360,440); $('placard').textContent='Log in to see your character'; return }
+  const person = makeAvatar(id);
   person.children.forEach((part,i)=>part.visible = i<2); // body and head only, no gun or arms
   person.rotation.y = Math.PI;
   snapshot(person, $('face'), [0,1.47,2], [0,1.47,0]);
-  $('placard').textContent = profile ? profile.name : 'Unknown';
+  $('placard').textContent = character(id).name;
 }
 function showTab(name){
   tab = name;

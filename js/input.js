@@ -11,7 +11,12 @@ $('gear').onclick = () => {
   $('gear').setAttribute('aria-expanded', !$('options').hidden);
 };
 const locked = () => document.pointerLockElement===renderer.domElement;
-addEventListener('keydown',e=>{keys[e.code]=true; if(e.code==='Digit1'&&!e.repeat&&locked()){holstered=!holstered; reloading=0; racking=0; rDown=0; inspecting=false; bang(.07,.05)} if(e.code==='KeyR'&&!e.repeat&&locked()) rDown=performance.now();});
+addEventListener('keydown',e=>{keys[e.code]=true;
+  if(!e.repeat&&locked()){
+    if(e.code==='KeyC') crouched=!crouched;
+    else if(e.code.startsWith('Shift') || (e.code==='Space'&&!aiming)) crouched=false; // stand up
+  }
+  if(e.code==='Digit1'&&!e.repeat&&locked()){holstered=!holstered; reloading=0; racking=0; rDown=0; inspecting=false; bang(.07,.05)} if(e.code==='KeyR'&&!e.repeat&&locked()) rDown=performance.now();});
 addEventListener('keyup',e=>{
   keys[e.code]=false;
   if(e.code!=='KeyR') return;

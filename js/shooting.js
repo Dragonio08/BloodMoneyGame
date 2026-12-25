@@ -19,7 +19,7 @@ function shoot(){
   if(cooldown>0 || inspecting || racking || reloading || sprinting || holstered || hol>.2 || me.hp<=0) return;
   if(!me.chamber) return bang(.08,.02); // same click whether empty or not racked
   if(me.mag>0) me.mag--; else {me.chamber=false; me.lock=true}
-  me.shot++; cooldown=.3; kick=1; punch+=aiming?.022:.038; bang(.35,.22);
+  me.shot++; cooldown=.6; kick=1; punch+=aiming?.065:.095; bang(.6,.35);
   flash.visible=true; setTimeout(()=>flash.visible=false,60);
   scene.updateMatrixWorld();
   const ray = new THREE.Raycaster();

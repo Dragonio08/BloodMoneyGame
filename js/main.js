@@ -1,6 +1,14 @@
 let last=performance.now();
-const preview = makeAvatar('preview'); // your character, shown on the main menu
-preview.rotation.y = Math.PI-.4;
+let preview, previewId; // your character, shown on the main menu
+const handSkin = []; // first-person hands take your skin colour
+gun.traverse(part=>{if(part.material && part.material.color.getHex()===SKIN) handSkin.push(part)});
+function updateCharacter(){
+  const id = myId();
+  if(id===previewId) return;
+  if(preview) scene.remove(preview);
+  previewId=id; preview=makeAvatar(id||'guest'); preview.rotation.y=Math.PI-.4;
+  if(id) handSkin.forEach(part=>part.material.color.setHex(character(id).skin));
+}
 let moving=false, zoneTimer=0;
 function updateZones(dt){
   const zone = me.hp>0 && zones.find(o=>Math.abs(me.x-o.x)<1.5 && Math.abs(me.z-o.z)<1.5);
@@ -44,7 +52,8 @@ renderer.setAnimationLoop(now=>{
   camera.position.set(me.x+Math.cos(me.ry)*shift, me.y+eye+head-land, me.z-Math.sin(me.ry)*shift);
   camera.rotation.z=-lean*.12-side*(sprinting?.011:.006)*w;
   camera.rotation.y=me.ry;
-  preview.visible = !playing && tab==='safehouse'; pivot.visible = playing;
+  updateCharacter();
+  preview.visible = !playing && tab==='safehouse' && !!previewId; pivot.visible = playing;
   if(!playing){
     camera.position.set(0,1.25,18); camera.rotation.set(0,0,0);
     preview.position.set(-Math.tan(camera.fov*Math.PI/360)*2.8*camera.aspect*.42, 0, 15.2);
