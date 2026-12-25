@@ -21,13 +21,14 @@ addEventListener('mousemove',e=>{
 document.addEventListener('pointerlockchange',()=>{$('menu').hidden=locked(); for(const k in keys) keys[k]=false; aiming=false});
 $('join').onclick = async () => {
   audio = audio || new AudioContext();
-  me.name = $('name').value.trim() || 'Player';
+  if(online && !profile) return;
+  me.name = profile ? profile.name : 'Player';
   const code = $('room').value.toLowerCase().replace(/[^a-z0-9-]/g,'') || 'lobby';
   spawn(); $('join').disabled=true; $('status').textContent='Joining…';
   try{
     if(online) await connect(code);
     playing=true; $('hud').hidden=false;
-    for(const id of ['name','room','join']) $(id).hidden=true;
+    for(const id of ['who','room','join','logout']) $(id).hidden=true;
     $('resume').hidden=$('leave').hidden=false;
     $('status').textContent = online ? 'You are in room "'+code+'". Friends join with the same code.' : 'Solo practice.';
   }catch(e){$('status').textContent='Could not join: '+e.message+' Check config.js and the database rules.'; $('join').disabled=false}
