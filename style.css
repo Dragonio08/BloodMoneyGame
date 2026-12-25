@@ -24,7 +24,7 @@ button{background:#c1121f;border-color:#c1121f;color:#fff;font-weight:700;cursor
 .file{border:2px solid #5c1a1f;padding:8px 14px;cursor:pointer;position:relative;text-align:center}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .file:focus-within{outline:3px solid #fff}
-h1{position:absolute;left:28px;top:20px}
+#start{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#080606;text-align:center}
 #corner{position:absolute;right:20px;top:20px;display:flex;gap:10px;align-items:flex-start}
 #corner button{width:auto;height:60px;background:#140d0e;border-color:#5c1a1f;color:#fff}
 .drop{position:relative}
