@@ -1,8 +1,8 @@
 const gun = new THREE.Group(), slide = new THREE.Group(), left = new THREE.Group();
-const SKIN=0xc98f6b, SLEEVE=0x161214, METAL=0x55565c;
-box(.085,.065,.42,METAL,0,.02,0,slide); box(.02,.025,.03,0x111111,0,.065,-.18,slide); box(.016,.025,.03,0x111111,-.022,.065,.18,slide); box(.016,.025,.03,0x111111,.022,.065,.18,slide);
-box(.075,.05,.34,0x1d1b1d,0,-.035,0,gun);
-box(.078,.17,.095,0x5a1014,0,-.13,.12,gun).rotation.x=-.2;
+const SKIN=0xc98f6b, SLEEVE=0x161214, METAL=0xb4b6bc;
+box(.095,.075,.44,METAL,0,.018,-.01,slide); box(.04,.012,.3,0x6d6f75,0,.058,-.04,slide); box(.02,.025,.03,0x111111,0,.065,-.18,slide); box(.016,.025,.03,0x111111,-.022,.065,.18,slide); box(.016,.025,.03,0x111111,.022,.065,.18,slide);
+const frame = box(.085,.055,.34,0x8d8f96,0,-.042,0,gun);
+const gripPart = box(.082,.17,.105,0x141214,0,-.135,.12,gun); gripPart.rotation.x=-.2;
 const mag = box(.055,.17,.07,0x8a8b90,0,-.145,.125,gun);
 const flash = box(.08,.08,.08,0xffd060,0,.02,-.27,gun); flash.visible=false;
 function limb(parent,x,y,z,rx,ry){const m=box(.11,.11,.5,SLEEVE,x,y,z,parent); m.rotation.set(rx,ry,0)}

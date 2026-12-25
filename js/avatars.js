@@ -5,6 +5,13 @@ function makeAvatar(id){
   g.userData.gun=box(.1,.12,.4,0x22272b,.08,1.15,-.6,g); g.rotation.order='YXZ';
   box(.13,.13,.55,0x161214,.3,1.15,-.25,g).rotation.y=.4; box(.13,.13,.65,0x161214,-.18,1.15,-.3,g).rotation.y=-.55;
   body.userData={id,dmg:25}; head.userData={id,dmg:50};
+  for(const x of [-.085,.085]){
+    box(.06,.035,.01,0x15100e,x,.03,-.205,head); box(.1,.02,.01,0x2a1a12,x,.085,-.205,head);
+  }
+  box(.14,.022,.01,0x5a2a22,0,-.09,-.205,head); box(.05,.08,.03,0xd9a982,0,-.025,-.21,head);
+  box(.43,.09,.43,0x1c120e,0,.21,.01,head); // hair
+  head.traverse(part=>part.userData=head.userData);
+  g.children.forEach(part=>{if(!part.userData.id) part.userData={id,dmg:25}});
   scene.add(g); return g;
 }
 function syncPlayers(all){

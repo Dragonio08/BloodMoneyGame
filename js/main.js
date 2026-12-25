@@ -44,7 +44,7 @@ renderer.setAnimationLoop(now=>{
   camera.position.set(me.x+Math.cos(me.ry)*shift, me.y+eye+head-land, me.z-Math.sin(me.ry)*shift);
   camera.rotation.z=-lean*.12-side*(sprinting?.011:.006)*w;
   camera.rotation.y=me.ry;
-  preview.visible = !playing; pivot.visible = playing;
+  preview.visible = !playing && tab==='safehouse'; pivot.visible = playing;
   if(!playing){
     camera.position.set(0,1.25,18); camera.rotation.set(0,0,0);
     preview.position.set(-Math.tan(camera.fov*Math.PI/360)*2.8*camera.aspect*.42, 0, 15.2);
