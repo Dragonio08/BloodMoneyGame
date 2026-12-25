@@ -1,6 +1,6 @@
 const gun = new THREE.Group(), slide = new THREE.Group(), left = new THREE.Group();
 const SKIN=0xc98f6b, SLEEVE=0x161214, METAL=0x55565c;
-box(.085,.065,.42,METAL,0,.02,0,slide); box(.02,.025,.03,0x111111,0,.065,-.18,slide); box(.06,.025,.03,0x111111,0,.065,.18,slide);
+box(.085,.065,.42,METAL,0,.02,0,slide); box(.02,.025,.03,0x111111,0,.065,-.18,slide); box(.016,.025,.03,0x111111,-.022,.065,.18,slide); box(.016,.025,.03,0x111111,.022,.065,.18,slide);
 box(.075,.05,.34,0x1d1b1d,0,-.035,0,gun);
 box(.078,.17,.095,0x5a1014,0,-.13,.12,gun).rotation.x=-.2;
 const mag = box(.055,.17,.07,0x8a8b90,0,-.145,.125,gun);
@@ -20,12 +20,18 @@ function kf(p,k){
   const a=k[i-1], b=k[i], t=Math.max(0,Math.min(1,(p-a[0])/(b[0]-a[0])));
   return a.slice(1).map((v,j)=>v+(b[j+1]-v)*t*t*(3-2*t));
 }
-let kick=0, bob=0, sprinting=false, eye=1.55, dur=0, empty=false, prevP=0;
+let aiming=false, holstered=false, ads=0, hol=0, swayX=0, swayY=0, lean=0, punch=0, land=0, kick=0, bob=0, sprinting=false, eye=1.55, dur=0, empty=false, prevP=0;
 function animateGun(dt,moving){
   const p = reloading ? 1-reloading/dur : 0;
   kick=Math.max(0,kick-dt*7);
-  if(moving&&ground) bob+=dt*(sprinting?13:8);
-  const amp = moving ? (sprinting?.025:.009) : 0;
+  const step=Math.floor((bob+1.57)/6.283);
+  if(moving&&ground) bob+=dt*(sprinting?13:me.cr?6:9);
+  if(step!==Math.floor((bob+1.57)/6.283)) bang(me.cr?.012:sprinting?.07:.035,.05);
+  const aim = aiming&&!reloading&&!sprinting&&!holstered;
+  ads+=((aim?1:0)-ads)*Math.min(1,dt*12);
+  hol+=((holstered?1:0)-hol)*Math.min(1,dt*9);
+  swayX*=Math.exp(-dt*10); swayY*=Math.exp(-dt*10);
+  const amp = (moving ? (sprinting?.025:.01) : 0)*(1-ads*.85);
   let tilt=0, roll=0, hand=REST, back=me.chamber?kick*.08:.07;
   mag.position.set(0,-.145,.125); mag.visible=true;
   if(reloading){
@@ -44,10 +50,16 @@ function animateGun(dt,moving){
   left.position.set(...hand); slide.position.z=back;
   const run = sprinting&&!reloading, k=Math.min(1,dt*10);
   const to=(o,key,v)=>o[key]+=(v-o[key])*k;
-  to(gun.position,'x',(reloading?.1:run?.24:.2)+Math.cos(bob/2)*amp);
-  to(gun.position,'y',(reloading?-.14:run?-.3:-.2)+Math.sin(bob)*amp);
-  to(gun.rotation,'x',tilt+(run?-.55:0)+kick*.35);
+  gun.position.y+=camera.userData.drop||0;
+  const mix=(a,b)=>a+(b-a)*ads, free=1-ads*.8;
+  to(gun.position,'x',mix(reloading?.1:run?.24:.2, 0)+Math.cos(bob/2)*amp+swayX*free);
+  to(gun.position,'y',mix(reloading?-.14:run?-.3:-.2, -.077)+Math.sin(bob)*amp+swayY*free);
+  to(gun.rotation,'x',tilt+(run?-.55:0));
   to(gun.rotation,'y',run?.6:reloading?.2:0);
   to(gun.rotation,'z',roll);
-  gun.position.z=-.5+kick*.06;
+  // applied after smoothing, so recoil and holstering stay crisp
+  gun.position.z=mix(-.5,-.45)+kick*.07;
+  camera.userData.drop=hol*hol*.6;
+  gun.position.y-=camera.userData.drop;
+  gun.visible = me.hp>0 && hol<.95;
 }

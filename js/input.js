@@ -1,14 +1,18 @@
 // Input
 const locked = () => document.pointerLockElement===renderer.domElement;
-addEventListener('keydown',e=>{keys[e.code]=true; if(e.code==='KeyR'&&locked()) reload()});
+addEventListener('keydown',e=>{keys[e.code]=true; if(e.code==='Digit1'&&!e.repeat&&locked()){holstered=!holstered; reloading=0; bang(.07,.05)} if(e.code==='KeyR'&&locked()) reload()});
 addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('mousedown',e=>{if(locked()&&e.button===0) shoot()});
+addEventListener('mousedown',e=>{if(!locked()) return; if(e.button===0) shoot(); if(e.button===2) aiming=true});
+addEventListener('mouseup',e=>{if(e.button===2) aiming=false});
+addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{
   if(!locked()) return;
-  me.ry -= e.movementX*.0022;
-  camera.rotation.x = Math.max(-1.5,Math.min(1.5,camera.rotation.x-e.movementY*.0022));
+  const sens = .0022*(1-ads*.4), clamp=v=>Math.max(-.035,Math.min(.035,v));
+  swayX=clamp(swayX-e.movementX*.00012); swayY=clamp(swayY+e.movementY*.00012);
+  me.ry -= e.movementX*sens;
+  camera.rotation.x = Math.max(-1.5,Math.min(1.5,camera.rotation.x-e.movementY*sens));
 });
-document.addEventListener('pointerlockchange',()=>{$('menu').hidden=locked(); for(const k in keys) keys[k]=false});
+document.addEventListener('pointerlockchange',()=>{$('menu').hidden=locked(); for(const k in keys) keys[k]=false; aiming=false});
 $('join').onclick = async () => {
   audio = audio || new AudioContext();
   me.name = $('name').value.trim() || 'Player';

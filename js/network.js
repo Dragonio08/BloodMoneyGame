@@ -1,5 +1,5 @@
 // Networking
-const state = () => ({name:me.name, x:+me.x.toFixed(2), y:+me.y.toFixed(2), z:+me.z.toFixed(2), ry:+me.ry.toFixed(2), hp:me.hp, shot:me.shot, cr:me.cr});
+const state = () => ({name:me.name, x:+me.x.toFixed(2), y:+me.y.toFixed(2), z:+me.z.toFixed(2), ry:+me.ry.toFixed(2), hp:me.hp, shot:me.shot, cr:me.cr, ln:+lean.toFixed(1), h:holstered?1:0});
 function publish(){
   if(!room) return;
   const s = state(), j = JSON.stringify(s);
