@@ -10,30 +10,47 @@
 <body>
 <div id="hud" hidden><div id="blood"></div><div id="hurt"></div><div id="cross"></div><div id="mags" aria-label="Spare magazines"></div><div id="board"></div><div id="note"></div><div id="count"></div></div>
 <div id="menu">
-  <div id="account" hidden>
-    <button id="chip" aria-expanded="false"><span class="pic"></span><span id="chipname"></span></button>
-    <div id="panel" hidden>
-      <label class="file">Change picture<input id="photo" type="file" accept="image/*"></label>
-      <input id="newname" maxlength="14" placeholder="New username" aria-label="New username">
-      <button id="rename">Change username</button>
-      <button id="plogout">Log out</button>
+  <h1>Blood Money</h1>
+  <div id="corner">
+    <div class="drop">
+      <button id="gear" aria-expanded="false">Options</button>
+      <div id="options" class="panel" hidden>
+        <label>Mouse sensitivity <output id="sensval"></output><input id="sens" type="range" min="0.5" max="3" step="0.1" value="1"></label>
+        <dl>
+          <dt>WASD</dt><dd>move</dd><dt>Shift</dt><dd>sprint</dd><dt>C (hold)</dt><dd>crouch</dd>
+          <dt>Space</dt><dd>jump</dd><dt>Right mouse</dt><dd>aim</dd><dt>Space while aiming</dt><dd>hold breath</dd>
+          <dt>Left click</dt><dd>fire</dd><dt>Wheel down</dt><dd>pull the slide</dd><dt>Tap R</dt><dd>reload</dd>
+          <dt>Hold R</dt><dd>check magazine</dd><dt>Q / E</dt><dd>lean</dd><dt>1</dt><dd>holster</dd><dt>Esc</dt><dd>menu</dd>
+        </dl>
+      </div>
+    </div>
+    <div id="account" class="drop" hidden>
+      <button id="chip" aria-expanded="false"><span class="pic"></span><span id="chipname"></span></button>
+      <div id="panel" class="panel" hidden>
+        <label class="file">Change picture<input id="photo" type="file" accept="image/*"></label>
+        <input id="newname" maxlength="14" placeholder="New username" aria-label="New username">
+        <button id="rename">Change username</button>
+        <button id="plogout">Log out</button>
+      </div>
     </div>
   </div>
-  <h1>Blood Money</h1>
-  <p>WASD to move, Shift to sprint, hold C to crouch, right mouse to aim, Q and E to lean, 1 to holster, space to jump, scroll down to pull the slide, click to fire, tap R to reload, hold R to check the magazine. Esc opens this menu.</p>
-  <p id="who" hidden></p>
-  <input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email">
-  <input id="password" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
-  <input id="name" maxlength="14" placeholder="Username (new accounts)" aria-label="Username">
-  <button id="login">Log in</button>
-  <button id="register">Create account</button>
-  <button id="forgot">Reset password</button>
-  <input id="room" maxlength="12" placeholder="Room code" aria-label="Room code">
-  <button id="join">Join room</button>
-  <button id="resume" hidden>Click to play</button>
-  <button id="leave" hidden>Leave room</button>
-  <button id="logout" hidden>Log out</button>
-  <p id="status"></p>
+  <div id="lobby">
+    <p id="who" hidden></p>
+    <input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email">
+    <input id="password" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
+    <input id="name" maxlength="14" placeholder="Username (new accounts)" aria-label="Username">
+    <button id="login">Log in</button>
+    <button id="register">Create account</button>
+    <button id="forgot">Reset password</button>
+    <input id="room" maxlength="12" placeholder="Room code" aria-label="Room code">
+    <button id="join">Join room</button>
+    <button id="logout" hidden>Log out</button>
+    <p id="status"></p>
+  </div>
+  <div id="pause">
+    <button id="resume" hidden>Play</button>
+    <button id="leave" hidden>Leave room</button>
+  </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
