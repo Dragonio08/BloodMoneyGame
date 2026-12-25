@@ -14,8 +14,8 @@ const REST=[-.06,-.17,.11];
 left.position.set(...REST); gun.add(slide,left);
 gun.position.set(.2,-.2,-.5); const pivot = new THREE.Group(); camera.add(pivot); pivot.add(gun);
 // Aim sway in radians: the pivot turns the sights, and bullets follow them
-const SWAY = {hipStill:.0055, hipMove:.033, adsStill:.0042, adsMove:.017};
-let calm=0, swayAmp=0, swayTime=0;
+const SWAY = {hipStill:.0075, hipMove:.042, adsStill:.0065, adsMove:.025};
+let bobW=0, breath=0, calm=0, swayAmp=0, swayTime=0;
 
 // Keyframes: [[time, ...values]]
 function kf(p,k){
@@ -27,16 +27,18 @@ let check=0, aiming=false, holstered=false, ads=0, hol=0, swayX=0, swayY=0, lean
 function animateGun(dt,moving){
   const p = reloading ? 1-reloading/dur : racking ? 1-racking/.55 : 0;
   kick=Math.max(0,kick-dt*7);
-  const step=Math.floor((bob+1.57)/6.283);
-  if(moving&&ground) bob+=dt*(sprinting?13:me.cr?6:9);
-  if(step!==Math.floor((bob+1.57)/6.283)) bang(me.cr?.012:sprinting?.07:.035,.05);
+  // bob is the stride phase: one footfall every half turn
+  const step=Math.floor(bob/Math.PI), walking=moving&&ground;
+  if(walking) bob+=dt*(sprinting?8.6:me.cr?4.5:6.2);
+  if(walking&&step!==Math.floor(bob/Math.PI)) bang(me.cr?.012:sprinting?.07:.035,.05);
+  bobW+=((walking?1:0)-bobW)*Math.min(1,dt*8); // fades in and out with your steps
+  breath+=dt*1.7;
   const aim = aiming&&!reloading&&!inspecting&&!sprinting&&!holstered;
   // holding Space while aiming slowly steadies you; letting go loses it quickly
   calm = Math.max(0,Math.min(1, calm+(aim&&keys.Space ? dt/2 : -dt*2)));
   ads+=((aim?1:0)-ads)*Math.min(1,dt*12);
   hol+=((holstered?1:0)-hol)*Math.min(1,dt*9);
   swayX*=Math.exp(-dt*10); swayY*=Math.exp(-dt*10);
-  const amp = (moving ? (sprinting?.036:.018) : 0)*(1-ads*.8)*(1-calm*.85);
   let tilt=0, roll=0, hand=REST, back=me.lock?.07:kick*.08;
   mag.position.set(0,-.145,.125); mag.visible=true;
   if(reloading){
@@ -69,19 +71,27 @@ function animateGun(dt,moving){
   const speed=Math.min(1.5, Math.hypot(vx,vz)/3.3);
   const still = SWAY.hipStill+(SWAY.adsStill-SWAY.hipStill)*ads;
   const walk = SWAY.hipMove+(SWAY.adsMove-SWAY.hipMove)*ads;
-  const target = (still+(walk-still)*speed+(ground?0:.025))*(me.cr?.6:1)*(1-calm*.85);
+  const target = (still+(walk-still)*speed+(ground?0:.025))*(me.cr?.6:1)*(1-calm*.9);
   swayAmp += (target-swayAmp)*Math.min(1,dt*(target>swayAmp?8:3)); // slower to settle than to shake
   swayTime += dt*(1+speed*2);
   pivot.rotation.y = (Math.sin(swayTime*1.3)+Math.sin(swayTime*2.9)*.35)*swayAmp;
   pivot.rotation.x = Math.sin(swayTime*1.9+1)*swayAmp*.8;
+  // footfall bob: a sharp dip on each step, weight shifting from foot to foot
+  const side=Math.sin(bob), dip=Math.abs(side)-.64;
+  const amp=bobW*(sprinting?.046:me.cr?.015:.026), steady=1-calm*.9;
+  pivot.position.set(side*amp*(1-ads), (dip*amp*1.3+Math.sin(breath)*.005)*(1-ads), 0);
+  pivot.rotation.z = side*amp*.9*(1-ads);
+  // while aiming the bob turns the sights instead, so bullets still follow them
+  pivot.rotation.y += side*bobW*.011*ads*steady;
+  pivot.rotation.x += dip*bobW*.014*ads*steady;
   prevP=p;
   left.position.set(...hand); slide.position.z=back;
   const run = sprinting&&!reloading, k=Math.min(1,dt*10);
   const to=(o,key,v)=>o[key]+=(v-o[key])*k;
   gun.position.y+=camera.userData.drop||0;
-  const mix=(a,b)=>a+(b-a)*ads, free=1-ads*.8;
-  to(gun.position,'x',mix(reloading?.1:run?.24:.2, 0)+Math.cos(bob/2)*amp+swayX*free);
-  to(gun.position,'y',mix(reloading?-.14:run?-.3:-.2, -.077)+Math.sin(bob)*amp+swayY*free);
+  const mix=(a,b)=>a+(b-a)*ads, free=1-ads;
+  to(gun.position,'x',mix(reloading?.1:run?.24:.2, 0)+swayX*free);
+  to(gun.position,'y',mix(reloading?-.14:run?-.3:-.2, -.077)+swayY*free);
   to(gun.rotation,'x',tilt+(run?-.55:0));
   to(gun.rotation,'y',run?.6:reloading?.2:0);
   to(gun.rotation,'z',roll);

@@ -44,5 +44,6 @@ $('join').onclick = async () => {
     $('status').textContent = online ? 'You are in room "'+code+'". Friends join with the same code.' : 'Solo practice.';
   }catch(e){$('status').textContent='Could not join: '+e.message+' Check config.js and the database rules.'; $('join').disabled=false}
 };
+$('begin').onclick = () => { audio = audio || new AudioContext(); $('start').hidden=true; $('menu').hidden=false };
 $('resume').onclick = () => renderer.domElement.requestPointerLock();
 $('leave').onclick = () => location.reload(); // closing the connection removes you

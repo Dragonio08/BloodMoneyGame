@@ -38,9 +38,11 @@ renderer.setAnimationLoop(now=>{
     if($('mags').childElementCount!==me.spares.length) $('mags').innerHTML='<i></i>'.repeat(me.spares.length);
   }
   eye += ((me.hp<=0?.4:me.cr?1.05:1.55)-eye)*Math.min(1,dt*10);
-  const head = moving&&ground ? Math.sin(bob)*(sprinting?.08:.042)*(1-ads*.65)*(1-calm*.85) : 0;
-  camera.position.set(me.x+Math.cos(me.ry)*lean*.45, me.y+eye+head-land, me.z-Math.sin(me.ry)*lean*.45);
-  camera.rotation.z=-lean*.12;
+  const side=Math.sin(bob), w=bobW*(1-ads*.5)*(1-calm*.9);
+  const head=(Math.abs(side)-.64)*(sprinting?.15:me.cr?.05:.09)*w;
+  const shift=lean*.45+side*(sprinting?.06:.035)*w;
+  camera.position.set(me.x+Math.cos(me.ry)*shift, me.y+eye+head-land, me.z-Math.sin(me.ry)*shift);
+  camera.rotation.z=-lean*.12-side*(sprinting?.011:.006)*w;
   camera.rotation.y=me.ry;
   preview.visible = !playing; pivot.visible = playing;
   if(!playing){
