@@ -10,6 +10,15 @@
 <body>
 <div id="hud" hidden><div id="blood"></div><div id="hurt"></div><div id="cross"></div><div id="mags" aria-label="Spare magazines"></div><div id="board"></div><div id="note"></div><div id="count"></div></div>
 <div id="menu">
+  <div id="account" hidden>
+    <button id="chip" aria-expanded="false"><span class="pic"></span><span id="chipname"></span></button>
+    <div id="panel" hidden>
+      <label class="file">Change picture<input id="photo" type="file" accept="image/*"></label>
+      <input id="newname" maxlength="14" placeholder="New username" aria-label="New username">
+      <button id="rename">Change username</button>
+      <button id="plogout">Log out</button>
+    </div>
+  </div>
   <h1>Blood Money</h1>
   <p>WASD to move, Shift to sprint, hold C to crouch, right mouse to aim, Q and E to lean, 1 to holster, space to jump, scroll down to pull the slide, click to fire, tap R to reload, hold R to check the magazine. Esc opens this menu.</p>
   <p id="who" hidden></p>
