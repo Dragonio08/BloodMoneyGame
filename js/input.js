@@ -1,9 +1,14 @@
 // Input
 const locked = () => document.pointerLockElement===renderer.domElement;
-addEventListener('keydown',e=>{keys[e.code]=true; if(e.code==='Digit1'&&!e.repeat&&locked()){holstered=!holstered; reloading=0; racking=0; bang(.07,.05)} if(e.code==='KeyR'&&locked()) reload()});
-addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('keydown',e=>{keys[e.code]=true; if(e.code==='Digit1'&&!e.repeat&&locked()){holstered=!holstered; reloading=0; racking=0; rDown=0; inspecting=false; bang(.07,.05)} if(e.code==='KeyR'&&!e.repeat&&locked()) rDown=performance.now();});
+addEventListener('keyup',e=>{
+  keys[e.code]=false;
+  if(e.code!=='KeyR') return;
+  if(rDown && !inspecting && locked()) reload(); // a tap reloads, a hold checks the magazine
+  rDown=0; inspecting=false;
+});
 addEventListener('mousedown',e=>{if(!locked()) return; if(e.button===0) shoot(); if(e.button===2) aiming=true});
-addEventListener('mouseup',e=>{if(e.button===2) aiming=false});
+addEventListener('mouseup',e=>{if(e.button===2) aiming=false; rDown=0; inspecting=false});
 addEventListener('wheel',e=>{if(locked()&&e.deltaY>0) rack()});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{

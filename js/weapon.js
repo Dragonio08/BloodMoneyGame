@@ -20,14 +20,14 @@ function kf(p,k){
   const a=k[i-1], b=k[i], t=Math.max(0,Math.min(1,(p-a[0])/(b[0]-a[0])));
   return a.slice(1).map((v,j)=>v+(b[j+1]-v)*t*t*(3-2*t));
 }
-let aiming=false, holstered=false, ads=0, hol=0, swayX=0, swayY=0, lean=0, punch=0, land=0, kick=0, bob=0, sprinting=false, eye=1.55, dur=0, prevP=0;
+let check=0, aiming=false, holstered=false, ads=0, hol=0, swayX=0, swayY=0, lean=0, punch=0, land=0, kick=0, bob=0, sprinting=false, eye=1.55, dur=0, prevP=0;
 function animateGun(dt,moving){
   const p = reloading ? 1-reloading/dur : racking ? 1-racking/.55 : 0;
   kick=Math.max(0,kick-dt*7);
   const step=Math.floor((bob+1.57)/6.283);
   if(moving&&ground) bob+=dt*(sprinting?13:me.cr?6:9);
   if(step!==Math.floor((bob+1.57)/6.283)) bang(me.cr?.012:sprinting?.07:.035,.05);
-  const aim = aiming&&!reloading&&!sprinting&&!holstered;
+  const aim = aiming&&!reloading&&!inspecting&&!sprinting&&!holstered;
   ads+=((aim?1:0)-ads)*Math.min(1,dt*12);
   hol+=((holstered?1:0)-hol)*Math.min(1,dt*9);
   swayX*=Math.exp(-dt*10); swayY*=Math.exp(-dt*10);
@@ -52,6 +52,15 @@ function animateGun(dt,moving){
     if(prevP<.4&&p>=.4) bang(.12,.04);
     if(prevP<.72&&p>=.72) bang(.22,.06);
   }
+  check+=((inspecting?1:0)-check)*Math.min(1,dt*10);
+  if(check>.01){
+    const out=[-.18,-.02,.12];
+    hand=REST.map((v,i)=>v+(out[i]-v)*check);
+    const base=[0,-.145,.125], held=[out[0]+.02,out[1]+.095,out[2]];
+    mag.position.set(...base.map((v,i)=>v+(held[i]-v)*check));
+    roll=.3*check;
+  }
+  $('count').textContent = inspecting&&check>.8 ? me.mag : '';
   prevP=p;
   left.position.set(...hand); slide.position.z=back;
   const run = sprinting&&!reloading, k=Math.min(1,dt*10);

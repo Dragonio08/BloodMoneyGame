@@ -10,6 +10,7 @@ renderer.setAnimationLoop(now=>{
     camera.fov+=(fov-camera.fov)*Math.min(1,dt*10); camera.updateProjectionMatrix();
     $('cross').style.opacity=ads>.5||holstered?0:1;
     cooldown-=dt;
+    if(rDown && performance.now()-rDown>250 && !inspecting && !reloading && !racking && !holstered && me.hp>0){inspecting=true; bang(.08,.03)}
     if(reloading && (reloading-=dt)<=0){reloading=0; finishReload()}
     if(racking && (racking-=dt)<=0){racking=0; finishRack()}
     animateGun(dt,moving);
@@ -19,7 +20,7 @@ renderer.setAnimationLoop(now=>{
       o.mesh.rotation.y=t.ry; o.mesh.rotation.z+=(-(t.ln||0)*.25-o.mesh.rotation.z)*k;
     }
     if((sendTimer+=dt)>.1){sendTimer=0; publish()}
-    $('stats').textContent = `Health ${me.hp}   Rounds ${me.mag}${me.chamber?' + 1':''}   Spare mags ${me.spares.length}`;
+    $('stats').textContent = `Health ${me.hp}`;
   }
   eye += ((me.hp<=0?.4:me.cr?1.05:1.55)-eye)*Math.min(1,dt*10);
   const head = moving&&ground ? Math.sin(bob)*(sprinting?.055:.025)*(1-ads*.8) : 0;

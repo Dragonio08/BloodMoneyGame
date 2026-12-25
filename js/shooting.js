@@ -1,16 +1,14 @@
 // Shooting
 function reload(){
-  if(reloading || racking || holstered || me.hp<=0 || !me.spares.length || me.mag>=12) return;
+  if(reloading || racking || holstered || me.hp<=0 || inspecting) return;
+  if(!me.spares.length) return note('No spare magazines');
   dur=reloading=2.1; prevP=0;
 }
 function finishReload(){
-  me.spares.sort((a,b)=>a-b);
-  const fresh=me.spares.pop();
-  if(me.mag>0) me.spares.push(me.mag); // partial magazines are kept
-  me.mag=fresh; // the chamber stays as it was
+  me.mag=me.spares.pop(); // the old magazine is thrown away; a chambered round stays
 }
 function rack(){
-  if(racking || reloading || holstered || hol>.2 || me.hp<=0 || me.chamber) return;
+  if(racking || inspecting || reloading || holstered || hol>.2 || me.hp<=0 || me.chamber) return;
   racking=.55; prevP=0;
 }
 function finishRack(){
@@ -18,8 +16,8 @@ function finishRack(){
   if(me.mag>0){me.mag--; me.chamber=true} // the round moves from magazine to chamber
 }
 function shoot(){
-  if(cooldown>0 || racking || reloading || sprinting || holstered || hol>.2 || me.hp<=0) return;
-  if(!me.chamber){bang(.08,.02); return note(me.mag?'Scroll down to pull the slide':me.spares.length?'Press R to reload':'Out of ammo')}
+  if(cooldown>0 || inspecting || racking || reloading || sprinting || holstered || hol>.2 || me.hp<=0) return;
+  if(!me.chamber) return bang(.08,.02); // same click whether empty or not racked
   if(me.mag>0) me.mag--; else {me.chamber=false; me.lock=true}
   me.shot++; cooldown=.3; kick=1; punch+=aiming?.022:.038; bang(.35,.22);
   flash.visible=true; setTimeout(()=>flash.visible=false,60);
