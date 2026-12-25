@@ -1,6 +1,6 @@
 body{margin:0;overflow:hidden;background:#080606;color:#eef1f2;font:500 20px "Barlow Condensed",sans-serif}
 canvas{display:block}
-#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:8vw;background:#080606ee;overflow:auto}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:safe center;gap:12px;padding:8vw;background:#080606ee;overflow:auto}
 h1{font-size:88px;line-height:.9;margin:0;color:#c1121f}
 p{margin:0;max-width:30em}
 input,button{font:inherit;padding:10px 14px;width:280px;box-sizing:border-box;border:2px solid #5c1a1f;background:#140d0e;color:inherit}

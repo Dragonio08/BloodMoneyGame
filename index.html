@@ -12,11 +12,18 @@
 <div id="menu">
   <h1>Blood Money</h1>
   <p>WASD to move, Shift to sprint, hold C to crouch, right mouse to aim, Q and E to lean, 1 to holster, space to jump, scroll down to pull the slide, click to fire, tap R to reload, hold R to check the magazine. Esc opens this menu.</p>
-  <input id="name" maxlength="14" placeholder="Your name" aria-label="Your name">
+  <p id="who" hidden></p>
+  <input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email">
+  <input id="password" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
+  <input id="name" maxlength="14" placeholder="Username (new accounts)" aria-label="Username">
+  <button id="login">Log in</button>
+  <button id="register">Create account</button>
+  <button id="forgot">Reset password</button>
   <input id="room" maxlength="12" placeholder="Room code" aria-label="Room code">
   <button id="join">Join room</button>
   <button id="resume" hidden>Click to play</button>
   <button id="leave" hidden>Leave room</button>
+  <button id="logout" hidden>Log out</button>
   <p id="status"></p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -30,6 +37,7 @@
 <script src="js/player.js"></script>
 <script src="js/avatars.js"></script>
 <script src="js/network.js"></script>
+<script src="js/account.js"></script>
 <script src="js/shooting.js"></script>
 <script src="js/input.js"></script>
 <script src="js/movement.js"></script>
