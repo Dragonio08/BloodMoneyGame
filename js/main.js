@@ -16,6 +16,9 @@ renderer.setAnimationLoop(now=>{
     land*=Math.exp(-dt*9);
     const fov=75-22*ads+(sprinting?7:0);
     camera.fov+=(fov-camera.fov)*Math.min(1,dt*10); camera.updateProjectionMatrix();
+    const aim = new THREE.Vector3(0,0,-1).applyEuler(pivot.rotation), t=Math.tan(camera.fov*Math.PI/360);
+    $('cross').style.left = 50+50*aim.x/-aim.z/(t*camera.aspect)+'%';
+    $('cross').style.top = 50-50*aim.y/-aim.z/t+'%';
     $('cross').style.opacity=ads>.5||holstered?0:1;
     cooldown-=dt;
     if(rDown && performance.now()-rDown>250 && !inspecting && !reloading && !racking && !holstered && me.hp>0){inspecting=true; bang(.08,.03)}

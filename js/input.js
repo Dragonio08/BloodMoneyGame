@@ -29,7 +29,7 @@ $('join').onclick = async () => {
     if(online) await connect(code);
     playing=true; $('hud').hidden=false;
     for(const id of ['who','room','join','logout']) $(id).hidden=true;
-    $('resume').hidden=$('leave').hidden=false;
+    $('resume').hidden=$('leave').hidden=false; $('account').hidden=true;
     $('status').textContent = online ? 'You are in room "'+code+'". Friends join with the same code.' : 'Solo practice.';
   }catch(e){$('status').textContent='Could not join: '+e.message+' Check config.js and the database rules.'; $('join').disabled=false}
 };

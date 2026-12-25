@@ -12,7 +12,10 @@ box(.1,.09,.12,SKIN,0,0,0,left); box(.03,.035,.12,SKIN,.04,.05,-.04,left);
 limb(left,-.14,-.1,.3,.3,-.5);
 const REST=[-.06,-.17,.11];
 left.position.set(...REST); gun.add(slide,left);
-gun.position.set(.2,-.2,-.5); camera.add(gun);
+gun.position.set(.2,-.2,-.5); const pivot = new THREE.Group(); camera.add(pivot); pivot.add(gun);
+// Aim sway in radians: the pivot turns the sights, and bullets follow them
+const SWAY = {hipStill:.004, hipMove:.024, adsStill:.0028, adsMove:.012};
+let swayAmp=0, swayTime=0;
 
 // Keyframes: [[time, ...values]]
 function kf(p,k){
@@ -61,6 +64,14 @@ function animateGun(dt,moving){
     roll=.3*check;
   }
   $('count').textContent = inspecting&&check>.8 ? me.mag : '';
+  const speed=Math.min(1.5, Math.hypot(vx,vz)/3.3);
+  const still = SWAY.hipStill+(SWAY.adsStill-SWAY.hipStill)*ads;
+  const walk = SWAY.hipMove+(SWAY.adsMove-SWAY.hipMove)*ads;
+  const target = (still+(walk-still)*speed+(ground?0:.02))*(me.cr?.6:1);
+  swayAmp += (target-swayAmp)*Math.min(1,dt*(target>swayAmp?8:3)); // slower to settle than to shake
+  swayTime += dt*(1+speed*2);
+  pivot.rotation.y = (Math.sin(swayTime*1.3)+Math.sin(swayTime*2.9)*.35)*swayAmp;
+  pivot.rotation.x = Math.sin(swayTime*1.9+1)*swayAmp*.8;
   prevP=p;
   left.position.set(...hand); slide.position.z=back;
   const run = sprinting&&!reloading, k=Math.min(1,dt*10);

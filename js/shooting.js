@@ -23,8 +23,10 @@ function shoot(){
   flash.visible=true; setTimeout(()=>flash.visible=false,60);
   scene.updateMatrixWorld();
   const ray = new THREE.Raycaster();
-  const spread = .035*(1-ads);
-  ray.setFromCamera({x:(Math.random()-.5)*spread, y:(Math.random()-.5)*spread}, camera);
+  const spread = .028*(1-ads);
+  const dir = new THREE.Vector3((Math.random()-.5)*spread, (Math.random()-.5)*spread, -1)
+    .applyEuler(pivot.rotation).applyQuaternion(camera.quaternion).normalize();
+  ray.set(camera.position, dir);
   const targets = Object.values(others).filter(o=>o.mesh.visible).map(o=>o.mesh);
   const hit = ray.intersectObjects([...walls,...targets], true)[0];
   if(hit && !hit.object.userData.id){
