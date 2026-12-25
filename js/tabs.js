@@ -28,7 +28,19 @@ function drawMugshot(){
   snapshot(person, $('face'), [0,1.47,2], [0,1.47,0]);
   $('placard').textContent = character(id).name;
 }
+let switching = false;
 function showTab(name){
+  if(name===tab || switching) return;
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return applyTab(name);
+  switching = true;
+  const timing = {duration:750, easing:'ease-in-out'};
+  $('wipe').animate([{transform:'translateX(100%)'},{transform:'translateX(0)',offset:.45},
+    {transform:'translateX(0)',offset:.55},{transform:'translateX(-100%)'}], timing);
+  $('dim').animate([{opacity:0},{opacity:.75,offset:.45},{opacity:.75,offset:.55},{opacity:0}], timing);
+  setTimeout(()=>applyTab(name), 375); // swap while the screen is covered
+  setTimeout(()=>switching=false, 750);
+}
+function applyTab(name){
   tab = name;
   for(const t of ['safehouse','equipment','id']) $('tab-'+t).setAttribute('aria-selected', t===name);
   $('lobby').hidden = name!=='safehouse';

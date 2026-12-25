@@ -23,7 +23,7 @@ addEventListener('keyup',e=>{
   if(rDown && !inspecting && locked()) reload(); // a tap reloads, a hold checks the magazine
   rDown=0; inspecting=false;
 });
-addEventListener('mousedown',e=>{if(!locked()) return; if(e.button===0) shoot(); if(e.button===2) aiming=true});
+addEventListener('mousedown',e=>{if(!locked()) return; if(e.button===0){ if(sprinting){sprinting=false; noSprint=true} shoot() } if(e.button===2) aiming=true});
 addEventListener('mouseup',e=>{if(e.button===2) aiming=false; rDown=0; inspecting=false});
 addEventListener('wheel',e=>{if(locked()&&e.deltaY>0) rack()});
 addEventListener('contextmenu',e=>e.preventDefault());
@@ -51,4 +51,7 @@ $('join').onclick = async () => {
 };
 $('begin').onclick = () => { audio = audio || new AudioContext(); $('start').hidden=true; $('menu').hidden=false };
 $('resume').onclick = () => renderer.domElement.requestPointerLock();
-$('leave').onclick = () => location.reload(); // closing the connection removes you
+try{ // coming back from Leave room: skip the start screen
+  if(sessionStorage.getItem('toMenu')){ sessionStorage.removeItem('toMenu'); $('start').hidden=true; $('menu').hidden=false }
+}catch(e){}
+$('leave').onclick = () => { try{ sessionStorage.setItem('toMenu','1') }catch(e){} location.reload() }; // closing the connection removes you

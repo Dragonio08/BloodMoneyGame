@@ -58,7 +58,7 @@ async function savePhoto(file){
 async function refresh(){
   const user = firebase.auth().currentUser;
   profile = null; drawChip();
-  if(!user && typeof showTab==='function') showTab('safehouse');
+  if(!user && typeof applyTab==='function') applyTab('safehouse');
   if(!user) return show(['email','password','name','login','register','forgot']);
   profile = (await db.ref('users/'+user.uid).once('value')).val();
   if(!profile || !profile.name){

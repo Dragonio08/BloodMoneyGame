@@ -7,7 +7,8 @@ function move(dt){
   const on=locked();
   const f = on?(keys.KeyW?1:0)-(keys.KeyS?1:0):0, r = on?(keys.KeyD?1:0)-(keys.KeyA?1:0):0;
   me.cr = crouched ? 1 : 0;
-  sprinting = !me.cr && !aiming && !inspecting && f>0 && !!(keys.ShiftLeft||keys.ShiftRight);
+  if(!keys.ShiftLeft&&!keys.ShiftRight) noSprint=false; // after firing, press Shift again to run
+  sprinting = !noSprint && !me.cr && !aiming && !inspecting && f>0 && !!(keys.ShiftLeft||keys.ShiftRight);
   const speed = (me.cr?1.6:sprinting?5.4:aiming&&!holstered?2:3.3)/(Math.hypot(f,r)||1);
   const sin=Math.sin(me.ry), cos=Math.cos(me.ry), a=Math.min(1,dt*(ground?11:2));
   vx += ((r*cos-f*sin)*speed-vx)*a;

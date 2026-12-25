@@ -1,7 +1,7 @@
 // State
 const me = {name:'', x:0, y:0, z:15, ry:0, hp:100, shot:0, cr:0, chamber:true, mag:11, spares:[]};
 const others = {}, keys = {};
-let crouched=false, inspecting=false, rDown=0, racking=0, vx=0, vz=0, playing=false, vy=0, ground=true, cooldown=0, reloading=0, db, uid, room, lastSent='', sendTimer=0, noteTimer;
+let noSprint=false, crouched=false, inspecting=false, rDown=0, racking=0, vx=0, vz=0, playing=false, vy=0, ground=true, cooldown=0, reloading=0, db, uid, room, lastSent='', sendTimer=0, noteTimer;
 
 function note(t){$('note').textContent=t;clearTimeout(noteTimer);noteTimer=setTimeout(()=>$('note').textContent='',2000)}
 function spawn(){

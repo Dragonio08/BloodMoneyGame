@@ -28,8 +28,13 @@ function shoot(){
     .applyEuler(pivot.rotation).applyQuaternion(camera.quaternion).normalize();
   ray.set(camera.position, dir);
   const targets = Object.values(others).filter(o=>o.mesh.visible).map(o=>o.mesh);
-  const hit = ray.intersectObjects([...walls,...targets], true)[0];
-  if(hit && !hit.object.userData.id){
+  const hit = ray.intersectObjects([...walls,...targets,dummy], true)[0];
+  const onDummy = hit && hit.object.userData.dummy!==undefined;
+  if(onDummy && dummyHp>0){
+    hitDummy(hit.object.userData.dummy);
+    $('cross').classList.add('hit'); setTimeout(()=>$('cross').classList.remove('hit'),140); bang(.2,.025);
+  }
+  if(hit && !onDummy && !hit.object.userData.id){
     const mark=box(.07,.07,.07,0x050505); mark.position.copy(hit.point); setTimeout(()=>scene.remove(mark),5000);
   }
   if(hit && hit.object.userData.id && room){
