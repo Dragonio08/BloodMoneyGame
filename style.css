@@ -1,0 +1,15 @@
+body{margin:0;overflow:hidden;background:#080606;color:#eef1f2;font:500 20px "Barlow Condensed",sans-serif}
+canvas{display:block}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:8vw;background:#080606ee;overflow:auto}
+h1{font-size:88px;line-height:.9;margin:0;color:#c1121f}
+p{margin:0;max-width:30em}
+input,button{font:inherit;padding:10px 14px;width:280px;box-sizing:border-box;border:2px solid #5c1a1f;background:#140d0e;color:inherit}
+button{background:#c1121f;border-color:#c1121f;color:#fff;font-weight:700;cursor:pointer}
+:focus-visible{outline:3px solid #fff}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #000}
+#cross{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff;box-shadow:0 0 2px #000}
+#stats{position:absolute;left:24px;bottom:18px;font-size:36px}
+#board{position:absolute;right:20px;top:14px;text-align:right;white-space:pre}
+#note{position:absolute;width:100%;top:60%;text-align:center;font-size:30px}
+#hurt{position:absolute;inset:0;box-shadow:inset 0 0 120px #d01818;opacity:0}
