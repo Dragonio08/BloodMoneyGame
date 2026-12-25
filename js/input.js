@@ -1,9 +1,10 @@
 // Input
 const locked = () => document.pointerLockElement===renderer.domElement;
-addEventListener('keydown',e=>{keys[e.code]=true; if(e.code==='Digit1'&&!e.repeat&&locked()){holstered=!holstered; reloading=0; bang(.07,.05)} if(e.code==='KeyR'&&locked()) reload()});
+addEventListener('keydown',e=>{keys[e.code]=true; if(e.code==='Digit1'&&!e.repeat&&locked()){holstered=!holstered; reloading=0; racking=0; bang(.07,.05)} if(e.code==='KeyR'&&locked()) reload()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('mousedown',e=>{if(!locked()) return; if(e.button===0) shoot(); if(e.button===2) aiming=true});
 addEventListener('mouseup',e=>{if(e.button===2) aiming=false});
+addEventListener('wheel',e=>{if(locked()&&e.deltaY>0) rack()});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{
   if(!locked()) return;

@@ -11,6 +11,7 @@ renderer.setAnimationLoop(now=>{
     $('cross').style.opacity=ads>.5||holstered?0:1;
     cooldown-=dt;
     if(reloading && (reloading-=dt)<=0){reloading=0; finishReload()}
+    if(racking && (racking-=dt)<=0){racking=0; finishRack()}
     animateGun(dt,moving);
     for(const o of Object.values(others)){
       const t=o.data, k=Math.min(1,dt*12);

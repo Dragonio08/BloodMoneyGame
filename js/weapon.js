@@ -20,9 +20,9 @@ function kf(p,k){
   const a=k[i-1], b=k[i], t=Math.max(0,Math.min(1,(p-a[0])/(b[0]-a[0])));
   return a.slice(1).map((v,j)=>v+(b[j+1]-v)*t*t*(3-2*t));
 }
-let aiming=false, holstered=false, ads=0, hol=0, swayX=0, swayY=0, lean=0, punch=0, land=0, kick=0, bob=0, sprinting=false, eye=1.55, dur=0, empty=false, prevP=0;
+let aiming=false, holstered=false, ads=0, hol=0, swayX=0, swayY=0, lean=0, punch=0, land=0, kick=0, bob=0, sprinting=false, eye=1.55, dur=0, prevP=0;
 function animateGun(dt,moving){
-  const p = reloading ? 1-reloading/dur : 0;
+  const p = reloading ? 1-reloading/dur : racking ? 1-racking/.55 : 0;
   kick=Math.max(0,kick-dt*7);
   const step=Math.floor((bob+1.57)/6.283);
   if(moving&&ground) bob+=dt*(sprinting?13:me.cr?6:9);
@@ -32,19 +32,25 @@ function animateGun(dt,moving){
   hol+=((holstered?1:0)-hol)*Math.min(1,dt*9);
   swayX*=Math.exp(-dt*10); swayY*=Math.exp(-dt*10);
   const amp = (moving ? (sprinting?.025:.01) : 0)*(1-ads*.85);
-  let tilt=0, roll=0, hand=REST, back=me.chamber?kick*.08:.07;
+  let tilt=0, roll=0, hand=REST, back=me.lock?.07:kick*.08;
   mag.position.set(0,-.145,.125); mag.visible=true;
   if(reloading){
     [tilt,roll]=kf(p,[[0,0,0],[.12,.25,.55],[.8,.25,.55],[1,0,0]]);
     hand=kf(p,[[0,...REST],[.3,-.3,-.75,.2],[.4,-.3,-.75,.2],[.56,-.03,-.34,.14],[.66,-.02,-.24,.125],
-      ...(empty?[[.76,-.07,.06,.14],[.86,-.07,.06,.24],[1,...REST]]:[[1,...REST]])]);
+      [1,...REST]]);
     if(p>.12 && p<.4){const t=(p-.12)/.28; mag.position.y-=t*t*1.4; mag.visible=p<.38}
     else if(p>=.4 && p<.66) mag.position.set(hand[0]+.02,hand[1]+.095,hand[2]);
-    if(empty) back = p<.76 ? .07 : p<.86 ? .07+(p-.76)*.3 : 0;
     const crossed = t=>prevP<t && p>=t;
     if(crossed(.13)) bang(.08,.03);
     if(crossed(.66)) bang(.16,.04);
-    if(empty&&crossed(.86)) bang(.2,.06);
+  }
+  if(racking){
+    hand=kf(p,[[0,...REST],[.35,-.07,.06,.14],[.65,-.07,.06,.24],[1,...REST]]);
+    roll=.25;
+    const from=me.lock?.07:0;
+    back = p<.35 ? from : p<.65 ? from+(p-.35)/.3*(.095-from) : p<.72 ? .095 : 0;
+    if(prevP<.4&&p>=.4) bang(.12,.04);
+    if(prevP<.72&&p>=.72) bang(.22,.06);
   }
   prevP=p;
   left.position.set(...hand); slide.position.z=back;

@@ -1,19 +1,26 @@
 // Shooting
 function reload(){
-  if(reloading || holstered || me.hp<=0 || !me.spares.length || (me.chamber && me.mag>=12)) return;
-  empty=!me.chamber; dur=reloading=empty?2.6:2.1; prevP=0;
+  if(reloading || racking || holstered || me.hp<=0 || !me.spares.length || me.mag>=12) return;
+  dur=reloading=2.1; prevP=0;
 }
 function finishReload(){
   me.spares.sort((a,b)=>a-b);
   const fresh=me.spares.pop();
   if(me.mag>0) me.spares.push(me.mag); // partial magazines are kept
-  me.mag=fresh;
-  if(!me.chamber){me.chamber=true; me.mag--}
+  me.mag=fresh; // the chamber stays as it was
+}
+function rack(){
+  if(racking || reloading || holstered || hol>.2 || me.hp<=0 || me.chamber) return;
+  racking=.55; prevP=0;
+}
+function finishRack(){
+  me.lock=false;
+  if(me.mag>0){me.mag--; me.chamber=true} // the round moves from magazine to chamber
 }
 function shoot(){
-  if(cooldown>0 || reloading || sprinting || holstered || hol>.2 || me.hp<=0) return;
-  if(!me.chamber){bang(.08,.02); return note(me.spares.length?'Press R to reload':'Out of ammo')}
-  if(me.mag>0) me.mag--; else me.chamber=false;
+  if(cooldown>0 || racking || reloading || sprinting || holstered || hol>.2 || me.hp<=0) return;
+  if(!me.chamber){bang(.08,.02); return note(me.mag?'Scroll down to pull the slide':me.spares.length?'Press R to reload':'Out of ammo')}
+  if(me.mag>0) me.mag--; else {me.chamber=false; me.lock=true}
   me.shot++; cooldown=.3; kick=1; punch+=aiming?.022:.038; bang(.35,.22);
   flash.visible=true; setTimeout(()=>flash.visible=false,60);
   scene.updateMatrixWorld();
