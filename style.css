@@ -46,3 +46,6 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0}dd{margin:0
 #idcard{position:absolute;left:8vw;top:110px;margin:0;border:8px solid #d8d4cc;background:repeating-linear-gradient(#bcb8b0 0 38px,#333 38px 40px)}
 #idcard canvas{display:block;height:min(440px,60vh)}
 #placard{position:absolute;left:12%;right:12%;bottom:6%;padding:10px;background:#111;border:2px solid #eee;text-align:center;font-size:30px;font-weight:700}
+#dim,#wipe{position:fixed;inset:0;z-index:4;pointer-events:none;background:#000}
+#dim{opacity:0}
+#wipe{transform:translateX(100%)}
