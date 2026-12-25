@@ -14,6 +14,19 @@
   <button id="begin">Play</button>
 </div>
 <div id="menu" hidden>
+  <nav id="tabs" role="tablist">
+    <button id="tab-safehouse" role="tab" aria-selected="true">Safehouse</button>
+    <button id="tab-equipment" role="tab" aria-selected="false">Equipment</button>
+    <button id="tab-id" role="tab" aria-selected="false">ID</button>
+  </nav>
+  <section id="equipment" hidden>
+    <canvas id="gunshot" width="480" height="280"></canvas>
+    <h2>Desert Eagle</h2><p>Starting pistol</p>
+  </section>
+  <figure id="idcard" hidden>
+    <canvas id="face" width="360" height="440"></canvas>
+    <figcaption id="placard"></figcaption>
+  </figure>
   <div id="corner">
     <div class="drop">
       <button id="gear" aria-expanded="false">Options</button>
@@ -70,6 +83,7 @@
 <script src="js/shooting.js"></script>
 <script src="js/input.js"></script>
 <script src="js/movement.js"></script>
+<script src="js/tabs.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

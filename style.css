@@ -37,3 +37,12 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0}dd{margin:0
 #lobby p{max-width:280px}
 #pause{position:absolute;left:28px;bottom:28px;display:flex;flex-direction:column;gap:10px}
 .inroom #lobby,.inroom #account{display:none}
+#tabs{position:absolute;left:20px;top:20px;display:flex;gap:4px}
+#tabs button{width:auto;height:60px;padding:0 22px;background:#140d0e;border-color:#5c1a1f;color:#fff}
+#tabs button[aria-selected=true]{background:#c1121f;border-color:#c1121f}
+.inroom #tabs,.inroom #equipment,.inroom #idcard{display:none}
+#equipment{position:absolute;left:28px;top:110px;width:min(480px,90vw);padding:14px;background:#140d0ee6;border:2px solid #5c1a1f;box-sizing:border-box}
+#equipment canvas{width:100%}h2{margin:0;font-size:40px}
+#idcard{position:absolute;left:8vw;top:110px;margin:0;border:8px solid #d8d4cc;background:repeating-linear-gradient(#bcb8b0 0 38px,#333 38px 40px)}
+#idcard canvas{display:block;height:min(440px,60vh)}
+#placard{position:absolute;left:12%;right:12%;bottom:6%;padding:10px;background:#111;border:2px solid #eee;text-align:center;font-size:30px;font-weight:700}
