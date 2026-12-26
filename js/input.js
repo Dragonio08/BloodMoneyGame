@@ -13,18 +13,19 @@ $('gear').onclick = () => {
 const locked = () => document.pointerLockElement===renderer.domElement;
 addEventListener('keydown',e=>{keys[e.code]=true;
   if(!e.repeat&&locked()){
+    if(e.code==='KeyV') melee();
     if(e.code==='KeyC') crouched=!crouched;
     else if(e.code.startsWith('Shift') || (e.code==='Space'&&!aiming)) crouched=false; // stand up
+    if(e.code.startsWith('Shift')) aiming=false; // running lowers the sights
   }
-  if(e.code==='Digit1'&&!e.repeat&&locked()){holstered=!holstered; reloading=0; racking=0; rDown=0; inspecting=false; bang(.07,.05)} if(e.code==='KeyR'&&!e.repeat&&locked()) rDown=performance.now();});
+  if(e.code==='Digit1'&&!e.repeat&&locked()){aiming=false; holstered=!holstered; reloading=0; racking=0; rDown=0; inspecting=false; bang(.07,.05)} if(e.code==='KeyR'&&!e.repeat&&locked()) rDown=performance.now();});
 addEventListener('keyup',e=>{
   keys[e.code]=false;
   if(e.code!=='KeyR') return;
   if(rDown && !inspecting && locked()) reload(); // a tap reloads, a hold checks the magazine
   rDown=0; inspecting=false;
 });
-addEventListener('mousedown',e=>{if(!locked()) return; if(e.button===0){ if(sprinting){sprinting=false; noSprint=true} shoot() } if(e.button===2) aiming=true});
-addEventListener('mouseup',e=>{if(e.button===2) aiming=false; rDown=0; inspecting=false});
+addEventListener('mousedown',e=>{if(!locked()) return; if(e.button===0){ if(sprinting){sprinting=false; noSprint=true} shoot() } if(e.button===2) aiming=!aiming});
 addEventListener('wheel',e=>{if(locked()&&e.deltaY>0) rack()});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{
@@ -34,7 +35,7 @@ addEventListener('mousemove',e=>{
   me.ry -= e.movementX*sens;
   camera.rotation.x = Math.max(-1.5,Math.min(1.5,camera.rotation.x-e.movementY*sens));
 });
-document.addEventListener('pointerlockchange',()=>{$('menu').hidden=locked(); for(const k in keys) keys[k]=false; aiming=false});
+document.addEventListener('pointerlockchange',()=>{$('menu').hidden=locked(); for(const k in keys) keys[k]=false; aiming=false; rDown=0; inspecting=false});
 $('join').onclick = async () => {
   audio = audio || new AudioContext();
   if(online && !profile) return;

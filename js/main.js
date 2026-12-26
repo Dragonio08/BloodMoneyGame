@@ -1,7 +1,7 @@
 let last=performance.now();
 let preview, previewId; // your character, shown on the main menu
 const handSkin = []; // first-person hands take your skin colour
-gun.traverse(part=>{if(part.material && part.material.color.getHex()===SKIN) handSkin.push(part)});
+for(const hand of [gun,fist]) hand.traverse(part=>{if(part.material && part.material.color.getHex()===SKIN) handSkin.push(part)});
 function updateCharacter(){
   const id = myId();
   if(id===previewId) return;
@@ -34,7 +34,7 @@ renderer.setAnimationLoop(now=>{
     if(rDown && performance.now()-rDown>250 && !inspecting && !reloading && !racking && !holstered && me.hp>0){inspecting=true; bang(.08,.03)}
     if(reloading && (reloading-=dt)<=0){reloading=0; finishReload()}
     if(racking && (racking-=dt)<=0){racking=0; finishRack()}
-    animateGun(dt,moving);
+    animateGun(dt,moving); animateMelee(dt);
     for(const o of Object.values(others)){
       const t=o.data, k=Math.min(1,dt*12);
       o.mesh.position.lerp(new THREE.Vector3(t.x,t.y,t.z),k);
