@@ -18,7 +18,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
     else if(e.code.startsWith('Shift') || (e.code==='Space'&&!aiming)) crouched=false; // stand up
     if(e.code.startsWith('Shift')) aiming=false; // running lowers the sights
   }
-  if(e.code==='Digit1'&&!e.repeat&&locked()){aiming=false; holstered=!holstered; reloading=0; racking=0; rDown=0; inspecting=false; bang(.07,.05)} if(e.code==='KeyR'&&!e.repeat&&locked()) rDown=performance.now();});
+  if(e.code==='Digit1'&&!e.repeat&&locked()&&!meleeT){aiming=false; holstered=!holstered; reloading=0; racking=0; rDown=0; inspecting=false; bang(.07,.05)} if(e.code==='KeyR'&&!e.repeat&&locked()) rDown=performance.now();});
 addEventListener('keyup',e=>{
   keys[e.code]=false;
   if(e.code!=='KeyR') return;
@@ -29,7 +29,7 @@ addEventListener('mousedown',e=>{if(!locked()) return; if(e.button===0){ if(spri
 addEventListener('wheel',e=>{if(locked()&&e.deltaY>0) rack()});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{
-  if(!locked()) return;
+  if(!locked() || Math.abs(e.movementX)>300 || Math.abs(e.movementY)>300) return; // glitch spike
   const sens = .0022*sensScale*(1-ads*.4), clamp=v=>Math.max(-.035,Math.min(.035,v));
   swayX=clamp(swayX-e.movementX*.00012); swayY=clamp(swayY+e.movementY*.00012);
   me.ry -= e.movementX*sens;
@@ -51,7 +51,13 @@ $('join').onclick = async () => {
   }catch(e){$('status').textContent='Could not join: '+e.message+' Check config.js and the database rules.'; $('join').disabled=false}
 };
 $('begin').onclick = () => { audio = audio || new AudioContext(); $('start').hidden=true; $('menu').hidden=false };
-$('resume').onclick = () => renderer.domElement.requestPointerLock();
+// Raw input avoids the sudden jumps some browsers produce. The catch also covers clicking right after Esc.
+$('resume').onclick = () => {
+  const el = renderer.domElement;
+  el.requestPointerLock({unadjustedMovement:true})?.catch(e=>{
+    if(e.name==='NotSupportedError') el.requestPointerLock()?.catch(()=>{});
+  });
+};
 try{ // coming back from Leave room: skip the start screen
   if(sessionStorage.getItem('toMenu')){ sessionStorage.removeItem('toMenu'); $('start').hidden=true; $('menu').hidden=false }
 }catch(e){}

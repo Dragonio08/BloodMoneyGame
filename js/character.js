@@ -21,4 +21,4 @@ const character = id => ({
 let soloId = 'solo-'+Math.random().toString(36).slice(2);
 try{ soloId = localStorage.getItem('soloId') || soloId; localStorage.setItem('soloId', soloId) }catch(e){}
 // whose character to show: the logged-in account, or a saved local one in solo practice
-const myId = () => !online ? soloId : profile ? firebase.auth().currentUser.uid : '';
+const myId = () => !online ? soloId : profile ? firebase.auth().currentUser?.uid || '' : '';

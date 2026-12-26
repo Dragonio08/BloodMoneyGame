@@ -35,7 +35,7 @@ function shoot(){
     $('cross').classList.add('hit'); setTimeout(()=>$('cross').classList.remove('hit'),140); bang(.2,.025);
   }
   if(hit && !onDummy && !hit.object.userData.id){
-    const mark=box(.07,.07,.07,0x050505); mark.position.copy(hit.point); setTimeout(()=>scene.remove(mark),5000);
+    const mark=box(.07,.07,.07,0x050505); mark.position.copy(hit.point); setTimeout(()=>{scene.remove(mark); mark.geometry.dispose(); mark.material.dispose()},5000); // free memory
   }
   if(hit && hit.object.userData.id && room){
     room.child('hits/'+hit.object.userData.id).push({from:uid, dmg:hit.object.userData.dmg});
